@@ -3,7 +3,7 @@ import React from "react";
 interface ButtonProps {
   children: React.ReactNode;
   onClick: () => void;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "ghost";
   className?: string;
   disabled?: boolean;
 }
@@ -32,6 +32,10 @@ const Button = ({
     case "danger":
       variantClasses =
         "bg-danger text-white hover:bg-danger/80 focus:ring-danger";
+      break;
+    case "ghost":
+      variantClasses =
+        "bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-gray-300 border border-gray-300";
       break;
     default:
       variantClasses =
