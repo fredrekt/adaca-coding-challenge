@@ -6,9 +6,11 @@ import { TABLE_ICON_SIZE } from "../constants/icons";
 import type { Patient } from "../types/patient";
 import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import Alert from "../components/Alert";
-import { useMemo, memo } from "react";
+import { useMemo, memo, useState } from "react";
 import { transformCharactersToPatients } from "../utils/createMockUtil";
 import type { CharactersResponse } from "../types/api";
+import Input from "../components/Input";
+import Button from "../components/Button";
 
 const columns = [
   { header: "ID", accessor: "id" as keyof Patient },
@@ -30,6 +32,7 @@ const columns = [
 ];
 
 const Dashboard = memo(() => {
+  const [searchValue, setSearchValue] = useState<string>("");
   const { data, loading, error } = useQuery<CharactersResponse>(
     CHARACTERS_QUERY,
     {
@@ -46,8 +49,20 @@ const Dashboard = memo(() => {
       return [];
     }
 
-    return transformCharactersToPatients(characters);
-  }, [data?.characters?.results]);
+    const patients = transformCharactersToPatients(characters);
+    const query = searchValue.trim().toLowerCase();
+    if (!query) return patients;
+
+    return patients.filter((p) => {
+      const idStr = String(p.id);
+      return (
+        p.name.toLowerCase().includes(query) ||
+        p.email.toLowerCase().includes(query) ||
+        p.phone.toLowerCase().includes(query) ||
+        idStr.includes(query)
+      );
+    });
+  }, [data?.characters?.results, searchValue]);
 
   const errorMessage = useMemo(() => {
     if (!error) return null;
@@ -67,9 +82,25 @@ const Dashboard = memo(() => {
     return "Something went wrong while fetching data.";
   }, [error]);
 
+  const cta = (
+    <div className="flex items-center gap-3">
+      <Input
+        value={searchValue}
+        onChange={(e) => setSearchValue(e.target.value)}
+        placeholder="Search patients"
+        className="w-64"
+      />
+      <Button onClick={() => {}}>Add Patient</Button>
+    </div>
+  );
+
   return (
     <>
-      <PageHeader title="Dashboard" subText="Overview of system activities" />
+      <PageHeader
+        title="Dashboard"
+        subText="Overview of system activities"
+        cta={cta}
+      />
       {errorMessage && (
         <Alert className="mb-6" type="error" message={errorMessage} />
       )}
