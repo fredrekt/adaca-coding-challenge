@@ -1,5 +1,5 @@
 import Layout from "./components/Layout";
-import Routes from "./components/Routes";
+import Routes from "./routes";
 
 const App = () => {
   return (
