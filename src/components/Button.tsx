@@ -7,6 +7,8 @@ interface ButtonProps {
   className?: string;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
 }
 
 const Button = ({
@@ -16,6 +18,8 @@ const Button = ({
   className,
   disabled = false,
   type = "button",
+  prefix,
+  suffix,
 }: ButtonProps) => {
   const baseClasses =
     "px-4 py-2 rounded font-semibold transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2";
@@ -54,7 +58,11 @@ const Button = ({
       onClick={onClick}
       disabled={disabled}
     >
-      {children}
+      <div className="flex items-center gap-2">
+        {prefix && <span className="flex items-center">{prefix}</span>}
+        <span>{children}</span>
+        {suffix && <span className="flex items-center">{suffix}</span>}
+      </div>
     </button>
   );
 };
