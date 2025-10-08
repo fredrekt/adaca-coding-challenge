@@ -1,0 +1,55 @@
+import React from "react";
+
+interface ButtonProps {
+  children: React.ReactNode;
+  onClick: () => void;
+  variant?: "primary" | "secondary" | "danger";
+  className?: string;
+  disabled?: boolean;
+}
+
+const Button = ({
+  children,
+  onClick,
+  variant = "primary",
+  className,
+  disabled = false,
+}: ButtonProps) => {
+  const baseClasses =
+    "px-4 py-2 rounded font-semibold transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2";
+  let variantClasses = "";
+  const disabledClasses = disabled ? "opacity-50 cursor-not-allowed" : "";
+
+  switch (variant) {
+    case "primary":
+      variantClasses =
+        "bg-primary text-white hover:bg-primary/80 focus:ring-primary";
+      break;
+    case "secondary":
+      variantClasses =
+        "bg-secondary text-white hover:bg-secondary/80 focus:ring-secondary";
+      break;
+    case "danger":
+      variantClasses =
+        "bg-danger text-white hover:bg-danger/80 focus:ring-danger";
+      break;
+    default:
+      variantClasses =
+        "bg-primary text-white hover:bg-primary/80 focus:ring-primary";
+      break;
+  }
+
+  return (
+    <button
+      className={`${baseClasses} ${variantClasses} ${disabledClasses} ${
+        className || ""
+      }`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+};
+
+export default Button;
