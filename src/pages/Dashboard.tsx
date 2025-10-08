@@ -16,6 +16,8 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import Pagination from "../components/Pagination";
 import { DEFAULT_PAGE_SIZE } from "../constants/pagination";
+import Modal from "../components/Modal";
+import NewPatient from "../components/forms/NewPatient";
 
 const columns = [
   { header: "ID", accessor: "id" as keyof Patient },
@@ -40,6 +42,10 @@ const Dashboard = memo(() => {
   const [searchValue, setSearchValue] = useState<string>("");
   const [page, setPage] = useState<number>(1);
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isAddPatientModalOpen, setIsAddPatientModalOpen] =
+    useState<boolean>(false);
+  const [isSubmittingPatient, setIsSubmittingPatient] =
+    useState<boolean>(false);
 
   useMemo(() => {
     const timer = setTimeout(() => {
@@ -99,6 +105,33 @@ const Dashboard = memo(() => {
     return "Something went wrong while fetching data.";
   }, [error]);
 
+  const handleAddPatient = async (patientData: {
+    name: string;
+    age: string;
+    gender: "Male" | "Female" | "Other";
+    email: string;
+    phone: string;
+    remarks?: string;
+  }) => {
+    setIsSubmittingPatient(true);
+    try {
+      console.log("New patient data:", patientData);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      setIsAddPatientModalOpen(false);
+      alert("Patient added successfully!");
+    } catch (error) {
+      console.error("Error adding patient:", error);
+      alert("Failed to add patient. Please try again.");
+    } finally {
+      setIsSubmittingPatient(false);
+    }
+  };
+
+  const handleCancelAddPatient = () => {
+    setIsAddPatientModalOpen(false);
+  };
+
   const cta = (
     <div className="flex items-center gap-3">
       <Input
@@ -107,7 +140,9 @@ const Dashboard = memo(() => {
         placeholder="Search patients"
         className="w-64"
       />
-      <Button onClick={() => {}}>Add Patient</Button>
+      <Button onClick={() => setIsAddPatientModalOpen(true)}>
+        Add Patient
+      </Button>
     </div>
   );
 
@@ -134,6 +169,18 @@ const Dashboard = memo(() => {
           onPageChange={setPage}
         />
       )}
+
+      <Modal
+        isOpen={isAddPatientModalOpen}
+        onClose={handleCancelAddPatient}
+        size="md"
+      >
+        <NewPatient
+          onSubmit={handleAddPatient}
+          onCancel={handleCancelAddPatient}
+          isLoading={isSubmittingPatient}
+        />
+      </Modal>
     </>
   );
 });
