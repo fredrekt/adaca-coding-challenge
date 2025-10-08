@@ -1,4 +1,6 @@
 import { gql } from "@apollo/client";
+import { PAGINATION_INFO } from "../fragments";
+import { CHARACTER_BASIC } from "../fragments/character";
 
 /**
  * This GraphQL query is for fetching characters from the Rick and Morty API.
@@ -10,12 +12,26 @@ export const CHARACTERS_QUERY = gql`
   query Characters {
     characters {
       results {
-        id
-        name
-        gender
+        ...CharacterBasic
       }
     }
   }
+  ${CHARACTER_BASIC}
+`;
+
+export const CHARACTERS_PAGINATED_QUERY = gql`
+  query CharactersPaginated($page: Int, $filter: FilterCharacter) {
+    characters(page: $page, filter: $filter) {
+      info {
+        ...PaginationInfo
+      }
+      results {
+        ...CharacterBasic
+      }
+    }
+  }
+  ${CHARACTER_BASIC}
+  ${PAGINATION_INFO}
 `;
 
 export default CHARACTERS_QUERY;
