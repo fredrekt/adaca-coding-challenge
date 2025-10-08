@@ -1,13 +1,19 @@
 import React from "react";
 
-const PageHeader: React.FC<{ title: string; subText?: string }> = ({
-  title,
-  subText,
-}) => {
+interface PageHeaderProps {
+  title: string;
+  subText?: string;
+  cta?: React.ReactNode;
+}
+
+const PageHeader: React.FC<PageHeaderProps> = ({ title, subText, cta }) => {
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-      {subText && <p className="mt-1 text-base text-gray-600">{subText}</p>}
+    <div className="mb-6 flex items-center justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+        {subText && <p className="mt-1 text-base text-gray-600">{subText}</p>}
+      </div>
+      {cta && <div className="shrink-0">{cta}</div>}
     </div>
   );
 };
