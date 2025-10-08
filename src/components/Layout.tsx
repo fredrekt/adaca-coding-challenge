@@ -9,8 +9,8 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="bg-gray-50 min-h-screen">
       <Navigation />
-      <main className="ml-64 p-6">
-        <div className="max-w-7xl mx-auto">{children}</div>
+      <main className="p-6 ml-64 md:ml-72 lg:ml-80">
+        <div className="mx-14">{children}</div>
       </main>
     </div>
   );

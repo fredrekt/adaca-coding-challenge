@@ -8,7 +8,7 @@ const Navigation = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="bg-white shadow-lg h-full w-64 fixed left-0 top-0 overflow-y-auto">
+    <nav className="bg-white shadow-lg h-full w-64 md:w-72 lg:w-80 fixed left-0 top-0 overflow-y-auto">
       <div className="p-6 h-full flex flex-col">
         <div className="flex items-center mb-8">
           <h1 className="text-xl font-bold text-gray-900">
