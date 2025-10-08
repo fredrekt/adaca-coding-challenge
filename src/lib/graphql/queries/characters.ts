@@ -10,7 +10,9 @@ export const CHARACTERS_QUERY = gql`
   query Characters {
     characters {
       results {
+        id
         name
+        gender
       }
     }
   }
