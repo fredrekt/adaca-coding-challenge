@@ -8,7 +8,7 @@ import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import Alert from "../components/Alert";
 import { useMemo, memo } from "react";
 import { transformCharactersToPatients } from "../utils/createMockUtil";
-import type { CharactersResponse } from "../types/graphql";
+import type { CharactersResponse } from "../types/api";
 
 const columns = [
   { header: "ID", accessor: "id" as keyof Patient },
@@ -70,7 +70,9 @@ const Dashboard = memo(() => {
   return (
     <>
       <PageHeader title="Dashboard" subText="Overview of system activities" />
-      {errorMessage && <Alert type="error" message={errorMessage} />}
+      {errorMessage && (
+        <Alert className="mb-6" type="error" message={errorMessage} />
+      )}
       <Table
         isLoading={loading}
         columns={columns}
