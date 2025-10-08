@@ -2,9 +2,10 @@ import { from } from "@apollo/client";
 import { HttpLink } from "@apollo/client/link/http";
 import { onError } from "@apollo/client/link/error";
 import type { GraphQLError } from "graphql";
+import { API_URL } from "../../constants";
 
 const httpLink = new HttpLink({
-  uri: import.meta.env.VITE_GRAPHQL_ENDPOINT || "/graphql",
+  uri: API_URL,
   credentials: "include",
 });
 
