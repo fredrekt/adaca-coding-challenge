@@ -1,10 +1,10 @@
-import Button from "./components/Button";
 import Layout from "./components/Layout";
+import Routes from "./components/Routes";
 
 const App = () => {
   return (
     <Layout>
-      <Button onClick={() => console.log("Button clicked")}>Click me</Button>
+      <Routes />
     </Layout>
   );
 };
