@@ -1,6 +1,7 @@
 import React from "react";
 import Button from "./Button";
 import Select from "./Select";
+import { RiRefreshLine } from "@remixicon/react";
 
 interface FilterProps {
   sortBy: "name" | "age" | "gender";
@@ -79,7 +80,12 @@ const Filter: React.FC<FilterProps> = ({
 
         {/* Clear Filters */}
         <div className="flex items-end">
-          <Button variant="ghost" onClick={onClearFilters} className="text-sm">
+          <Button
+            variant="ghost"
+            onClick={onClearFilters}
+            className="text-sm"
+            prefix={<RiRefreshLine size={16} />}
+          >
             Clear Filters
           </Button>
         </div>
