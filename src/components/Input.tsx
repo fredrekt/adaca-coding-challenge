@@ -3,12 +3,19 @@ import React from "react";
 interface InputProps {
   label?: string;
   type?: string;
-  value: string;
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  value?: string;
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder?: string;
   className?: string;
   disabled?: boolean;
   id?: string;
+  name?: string;
+  ref?: React.Ref<HTMLInputElement>;
+  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+  onKeyPress?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  maxLength?: number;
+  // For react-hook-form compatibility
+  [key: string]: unknown;
 }
 
 const Input = ({
@@ -20,6 +27,12 @@ const Input = ({
   className,
   disabled = false,
   id,
+  name,
+  ref,
+  onBlur,
+  onKeyPress,
+  maxLength,
+  ...rest
 }: InputProps) => {
   // Generate a unique ID if not provided, for accessibility with label
   const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
@@ -56,9 +69,15 @@ const Input = ({
         type={type}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
+        onKeyPress={onKeyPress}
+        name={name}
+        ref={ref}
         placeholder={placeholder}
         disabled={disabled}
+        maxLength={maxLength}
         className={`${baseClasses} ${className || ""}`}
+        {...rest}
       />
     </div>
   );
