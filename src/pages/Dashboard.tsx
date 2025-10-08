@@ -18,6 +18,7 @@ import Pagination from "../components/Pagination";
 import { DEFAULT_PAGE_SIZE } from "../constants/pagination";
 import Modal from "../components/Modal";
 import NewPatient from "../components/forms/NewPatient";
+import Filter from "../components/Filter";
 
 const columns = [
   { header: "ID", accessor: "id" as keyof Patient },
@@ -46,6 +47,11 @@ const Dashboard = memo(() => {
     useState<boolean>(false);
   const [isSubmittingPatient, setIsSubmittingPatient] =
     useState<boolean>(false);
+
+  // Filter states
+  const [sortBy, setSortBy] = useState<"name" | "age" | "gender">("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [genderFilter, setGenderFilter] = useState<string>("all");
 
   useMemo(() => {
     const timer = setTimeout(() => {
@@ -82,8 +88,42 @@ const Dashboard = memo(() => {
       return [];
     }
 
-    return transformCharactersToPatients(characters);
-  }, [data?.characters?.results]);
+    let patients = transformCharactersToPatients(characters);
+
+    if (genderFilter !== "all") {
+      patients = patients.filter(
+        (patient) => patient.gender.toLowerCase() === genderFilter.toLowerCase()
+      );
+    }
+
+    patients.sort((a, b) => {
+      let aValue: string | number;
+      let bValue: string | number;
+
+      switch (sortBy) {
+        case "name":
+          aValue = a.name.toLowerCase();
+          bValue = b.name.toLowerCase();
+          break;
+        case "age":
+          aValue = a.age;
+          bValue = b.age;
+          break;
+        case "gender":
+          aValue = a.gender.toLowerCase();
+          bValue = b.gender.toLowerCase();
+          break;
+        default:
+          return 0;
+      }
+
+      if (aValue < bValue) return sortOrder === "asc" ? -1 : 1;
+      if (aValue > bValue) return sortOrder === "asc" ? 1 : -1;
+      return 0;
+    });
+
+    return patients;
+  }, [data?.characters?.results, sortBy, sortOrder, genderFilter]);
 
   const paginationInfo = data?.characters?.info;
 
@@ -132,6 +172,24 @@ const Dashboard = memo(() => {
     setIsAddPatientModalOpen(false);
   };
 
+  const handleSortByChange = (newSortBy: "name" | "age" | "gender") => {
+    setSortBy(newSortBy);
+  };
+
+  const handleSortOrderChange = (newSortOrder: "asc" | "desc") => {
+    setSortOrder(newSortOrder);
+  };
+
+  const handleGenderFilterChange = (gender: string) => {
+    setGenderFilter(gender);
+  };
+
+  const handleClearFilters = () => {
+    setSortBy("name");
+    setSortOrder("asc");
+    setGenderFilter("all");
+  };
+
   const cta = (
     <div className="flex items-center gap-3">
       <Input
@@ -156,6 +214,17 @@ const Dashboard = memo(() => {
       {errorMessage && (
         <Alert className="mb-6" type="error" message={errorMessage} />
       )}
+
+      <Filter
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        genderFilter={genderFilter}
+        onSortByChange={handleSortByChange}
+        onSortOrderChange={handleSortOrderChange}
+        onGenderFilterChange={handleGenderFilterChange}
+        onClearFilters={handleClearFilters}
+      />
+
       <Table
         isLoading={loading}
         columns={columns}
