@@ -22,11 +22,10 @@ const Table = memo(
       if (isLoading) {
         return (
           <tr>
-            <td
-              className="py-6 flex items-center mx-auto w-full"
-              colSpan={columns.length}
-            >
-              <Spinner />
+            <td className="py-16 text-center" colSpan={columns.length}>
+              <div className="w-full flex items-center justify-center">
+                <Spinner />
+              </div>
             </td>
           </tr>
         );
@@ -82,9 +81,9 @@ const Table = memo(
     }, [columns]);
 
     return (
-      <div className="overflow-x-auto shadow-md sm:rounded-lg">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto overflow-y-auto max-h-[80vh] shadow-md sm:rounded-lg">
+        <table className="min-w-full w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
             <tr>{renderHeaders}</tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
