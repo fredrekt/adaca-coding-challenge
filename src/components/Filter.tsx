@@ -1,6 +1,7 @@
 import React from "react";
 import Button from "./Button";
 import Select from "./Select";
+import Card from "./Card";
 import { RiRefreshLine } from "@remixicon/react";
 
 interface FilterProps {
@@ -41,7 +42,7 @@ const Filter: React.FC<FilterProps> = ({
   ];
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
+    <Card className="mb-6">
       <div className="flex flex-wrap gap-4">
         {/* Sort By */}
         <div className="flex items-center gap-2">
@@ -90,7 +91,7 @@ const Filter: React.FC<FilterProps> = ({
           </Button>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 
