@@ -1,4 +1,4 @@
-import { CHARACTERS_QUERY } from "../lib/graphql/queries/characters";
+import { CHARACTERS_PAGINATED_QUERY } from "../lib/graphql/queries/characters";
 import { useQuery } from "@apollo/client/react";
 import PageHeader from "../components/PageHeader";
 import Table from "../components/Table";
@@ -8,9 +8,14 @@ import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import Alert from "../components/Alert";
 import { useMemo, memo, useState } from "react";
 import { transformCharactersToPatients } from "../utils/createMockUtil";
-import type { CharactersResponse } from "../types/api";
+import type {
+  CharactersResponse,
+  CharactersQueryVariables,
+} from "../types/api";
 import Input from "../components/Input";
 import Button from "../components/Button";
+import Pagination from "../components/Pagination";
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination";
 
 const columns = [
   { header: "ID", accessor: "id" as keyof Patient },
@@ -33,9 +38,31 @@ const columns = [
 
 const Dashboard = memo(() => {
   const [searchValue, setSearchValue] = useState<string>("");
+  const [page, setPage] = useState<number>(1);
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  useMemo(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchValue);
+      setPage(1);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [searchValue]);
+
+  const variables: CharactersQueryVariables = {
+    page,
+    ...(debouncedSearch && {
+      filter: {
+        name: debouncedSearch,
+      },
+    }),
+  };
+
   const { data, loading, error } = useQuery<CharactersResponse>(
-    CHARACTERS_QUERY,
+    CHARACTERS_PAGINATED_QUERY,
     {
+      variables,
       errorPolicy: "all",
       fetchPolicy: "cache-first",
       notifyOnNetworkStatusChange: true,
@@ -49,20 +76,10 @@ const Dashboard = memo(() => {
       return [];
     }
 
-    const patients = transformCharactersToPatients(characters);
-    const query = searchValue.trim().toLowerCase();
-    if (!query) return patients;
+    return transformCharactersToPatients(characters);
+  }, [data?.characters?.results]);
 
-    return patients.filter((p) => {
-      const idStr = String(p.id);
-      return (
-        p.name.toLowerCase().includes(query) ||
-        p.email.toLowerCase().includes(query) ||
-        p.phone.toLowerCase().includes(query) ||
-        idStr.includes(query)
-      );
-    });
-  }, [data?.characters?.results, searchValue]);
+  const paginationInfo = data?.characters?.info;
 
   const errorMessage = useMemo(() => {
     if (!error) return null;
@@ -109,6 +126,14 @@ const Dashboard = memo(() => {
         columns={columns}
         data={listOfPatients as unknown as Record<string, unknown>[]}
       />
+      {paginationInfo && (
+        <Pagination
+          page={page}
+          pageSize={DEFAULT_PAGE_SIZE}
+          total={paginationInfo.count}
+          onPageChange={setPage}
+        />
+      )}
     </>
   );
 });
