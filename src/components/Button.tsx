@@ -2,10 +2,11 @@ import React from "react";
 
 interface ButtonProps {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
   variant?: "primary" | "secondary" | "danger" | "ghost";
   className?: string;
   disabled?: boolean;
+  type?: "button" | "submit" | "reset";
 }
 
 const Button = ({
@@ -14,6 +15,7 @@ const Button = ({
   variant = "primary",
   className,
   disabled = false,
+  type = "button",
 }: ButtonProps) => {
   const baseClasses =
     "px-4 py-2 rounded font-semibold transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2";
@@ -45,6 +47,7 @@ const Button = ({
 
   return (
     <button
+      type={type}
       className={`${baseClasses} ${variantClasses} ${disabledClasses} ${
         className || ""
       }`}
