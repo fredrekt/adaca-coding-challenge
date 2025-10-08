@@ -4,7 +4,7 @@ import PageHeader from "../components/PageHeader";
 import Table from "../components/Table";
 import { TABLE_ICON_SIZE } from "../constants/icons";
 import type { Patient } from "../types/patient";
-import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
+import { RiDeleteBinLine, RiEditLine, RiAddLine } from "@remixicon/react";
 import Alert from "../components/Alert";
 import { useMemo, memo, useState } from "react";
 import { transformCharactersToPatients } from "../utils/createMockUtil";
@@ -53,6 +53,9 @@ const Dashboard = memo(() => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [genderFilter, setGenderFilter] = useState<string>("all");
 
+  // Track if filters have been actively changed by user
+  const [filtersChanged, setFiltersChanged] = useState<boolean>(false);
+
   useMemo(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchValue);
@@ -90,40 +93,52 @@ const Dashboard = memo(() => {
 
     let patients = transformCharactersToPatients(characters);
 
-    if (genderFilter !== "all") {
-      patients = patients.filter(
-        (patient) => patient.gender.toLowerCase() === genderFilter.toLowerCase()
-      );
-    }
-
-    patients.sort((a, b) => {
-      let aValue: string | number;
-      let bValue: string | number;
-
-      switch (sortBy) {
-        case "name":
-          aValue = a.name.toLowerCase();
-          bValue = b.name.toLowerCase();
-          break;
-        case "age":
-          aValue = a.age;
-          bValue = b.age;
-          break;
-        case "gender":
-          aValue = a.gender.toLowerCase();
-          bValue = b.gender.toLowerCase();
-          break;
-        default:
-          return 0;
+    // Only apply filters if they have been actively changed by the user
+    if (filtersChanged) {
+      // Apply gender filter
+      if (genderFilter !== "all") {
+        patients = patients.filter(
+          (patient) =>
+            patient.gender.toLowerCase() === genderFilter.toLowerCase()
+        );
       }
 
-      if (aValue < bValue) return sortOrder === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortOrder === "asc" ? 1 : -1;
-      return 0;
-    });
+      // Apply sorting
+      patients.sort((a, b) => {
+        let aValue: string | number;
+        let bValue: string | number;
+
+        switch (sortBy) {
+          case "name":
+            aValue = a.name.toLowerCase();
+            bValue = b.name.toLowerCase();
+            break;
+          case "age":
+            aValue = a.age;
+            bValue = b.age;
+            break;
+          case "gender":
+            aValue = a.gender.toLowerCase();
+            bValue = b.gender.toLowerCase();
+            break;
+          default:
+            return 0;
+        }
+
+        if (aValue < bValue) return sortOrder === "asc" ? -1 : 1;
+        if (aValue > bValue) return sortOrder === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
 
     return patients;
-  }, [data?.characters?.results, sortBy, sortOrder, genderFilter]);
+  }, [
+    data?.characters?.results,
+    sortBy,
+    sortOrder,
+    genderFilter,
+    filtersChanged,
+  ]);
 
   const paginationInfo = data?.characters?.info;
 
@@ -174,20 +189,24 @@ const Dashboard = memo(() => {
 
   const handleSortByChange = (newSortBy: "name" | "age" | "gender") => {
     setSortBy(newSortBy);
+    setFiltersChanged(true);
   };
 
   const handleSortOrderChange = (newSortOrder: "asc" | "desc") => {
     setSortOrder(newSortOrder);
+    setFiltersChanged(true);
   };
 
   const handleGenderFilterChange = (gender: string) => {
     setGenderFilter(gender);
+    setFiltersChanged(true);
   };
 
   const handleClearFilters = () => {
     setSortBy("name");
     setSortOrder("asc");
     setGenderFilter("all");
+    setFiltersChanged(false);
   };
 
   const cta = (
@@ -198,7 +217,10 @@ const Dashboard = memo(() => {
         placeholder="Search patients"
         className="w-64"
       />
-      <Button onClick={() => setIsAddPatientModalOpen(true)}>
+      <Button
+        onClick={() => setIsAddPatientModalOpen(true)}
+        suffix={<RiAddLine size={16} />}
+      >
         Add Patient
       </Button>
     </div>
