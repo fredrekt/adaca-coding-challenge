@@ -248,6 +248,7 @@ const Dashboard = memo(() => {
       />
 
       <Table
+        className="max-h-[60vh]"
         isLoading={loading}
         columns={columns}
         data={listOfPatients as unknown as Record<string, unknown>[]}

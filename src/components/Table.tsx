@@ -10,6 +10,7 @@ interface TableProps<T> {
   isLoading: boolean;
   columns: Column<T>[];
   data: T[];
+  className?: string;
 }
 
 const Table = memo(
@@ -17,6 +18,7 @@ const Table = memo(
     isLoading,
     columns,
     data,
+    className,
   }: TableProps<T>) => {
     const renderData = useMemo(() => {
       if (isLoading) {
@@ -81,7 +83,9 @@ const Table = memo(
     }, [columns]);
 
     return (
-      <div className="overflow-x-auto overflow-y-auto max-h-[80vh] shadow-md sm:rounded-lg">
+      <div
+        className={`overflow-x-auto overflow-y-auto shadow-md sm:rounded-lg ${className}`}
+      >
         <table className="min-w-full w-full divide-y divide-gray-200">
           <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
             <tr>{renderHeaders}</tr>
