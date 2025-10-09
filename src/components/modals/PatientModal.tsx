@@ -17,7 +17,7 @@ const PatientModal: React.FC<PatientModalProps> = ({
   isLoading,
 }) => {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md">
+    <Modal title="Add New Patient" isOpen={isOpen} onClose={onClose} size="md">
       <NewPatient
         onSubmit={onSubmit}
         onCancel={onClose}
