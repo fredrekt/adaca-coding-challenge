@@ -3,6 +3,7 @@ import Button from "./Button";
 import Select from "./Select";
 import Card from "./Card";
 import { RiRefreshLine } from "@remixicon/react";
+import { PATIENT_GENDERS } from "../constants/patient";
 
 interface FilterProps {
   sortBy: "name" | "age" | "gender";
@@ -36,9 +37,10 @@ const Filter: React.FC<FilterProps> = ({
 
   const genderOptions = [
     { value: "all", label: "All" },
-    { value: "male", label: "Male" },
-    { value: "female", label: "Female" },
-    { value: "other", label: "Other" },
+    ...PATIENT_GENDERS.map((gender) => ({
+      value: gender.toLowerCase(),
+      label: gender,
+    })),
   ];
 
   return (
