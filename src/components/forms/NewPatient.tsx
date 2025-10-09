@@ -188,12 +188,8 @@ const NewPatient: React.FC<NewPatientProps> = ({
           >
             Cancel
           </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting || isLoading}
-            className="min-w-[100px]"
-          >
-            {isSubmitting || isLoading ? "Creating..." : "Create"}
+          <Button type="submit" disabled={isSubmitting || isLoading}>
+            {isSubmitting || isLoading ? "Creating..." : "Create Patient"}
           </Button>
         </div>
       </form>
