@@ -65,135 +65,124 @@ const NewPatient: React.FC<NewPatientProps> = ({
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">Add New Patient</h2>
-        <p className="mt-1 text-gray-600">
-          Fill in the patient information below
-        </p>
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
+      {/* Name Field */}
+      <div>
+        <Input
+          label="Full Name"
+          {...register("name")}
+          placeholder="Enter patient's full name"
+          className={errors.name ? "border-red-500" : ""}
+        />
+        {errors.name && (
+          <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+        )}
       </div>
 
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-        {/* Name Field */}
+      {/* Age and Gender Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Input
-            label="Full Name"
-            {...register("name")}
-            placeholder="Enter patient's full name"
-            className={errors.name ? "border-red-500" : ""}
+            label="Age"
+            type="text"
+            {...register("age")}
+            placeholder="Enter age"
+            maxLength={3}
+            onKeyPress={(e) => {
+              // Only allow numbers
+              if (
+                !/[0-9]/.test(e.key) &&
+                e.key !== "Backspace" &&
+                e.key !== "Delete" &&
+                e.key !== "Tab"
+              ) {
+                e.preventDefault();
+              }
+            }}
+            className={errors.age ? "border-red-500" : ""}
           />
-          {errors.name && (
-            <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+          {errors.age && (
+            <p className="mt-1 text-sm text-red-600">{errors.age.message}</p>
           )}
         </div>
 
-        {/* Age and Gender Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Input
-              label="Age"
-              type="text"
-              {...register("age")}
-              placeholder="Enter age"
-              maxLength={3}
-              onKeyPress={(e) => {
-                // Only allow numbers
-                if (
-                  !/[0-9]/.test(e.key) &&
-                  e.key !== "Backspace" &&
-                  e.key !== "Delete" &&
-                  e.key !== "Tab"
-                ) {
-                  e.preventDefault();
-                }
-              }}
-              className={errors.age ? "border-red-500" : ""}
-            />
-            {errors.age && (
-              <p className="mt-1 text-sm text-red-600">{errors.age.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Gender
-            </label>
-            <select
-              {...register("gender")}
-              className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
-                errors.gender ? "border-red-500" : "border-gray-300"
-              }`}
-            >
-              {PATIENT_GENDERS.map((gender) => (
-                <option key={gender} value={gender}>
-                  {gender}
-                </option>
-              ))}
-            </select>
-            {errors.gender && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.gender.message}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Email Field */}
-        <div>
-          <Input
-            label="Email Address"
-            type="email"
-            {...register("email")}
-            placeholder="Enter email address"
-            className={errors.email ? "border-red-500" : ""}
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-          )}
-        </div>
-
-        {/* Phone Field */}
-        <div>
-          <Input
-            label="Phone Number"
-            {...register("phone")}
-            placeholder="Enter phone number"
-            className={errors.phone ? "border-red-500" : ""}
-          />
-          {errors.phone && (
-            <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
-          )}
-        </div>
-
-        {/* Remarks Field */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Remarks
+            Gender
           </label>
-          <textarea
-            {...register("remarks")}
-            rows={3}
-            placeholder="Enter any additional remarks (optional)"
-            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-          />
-        </div>
-
-        {/* Form Actions */}
-        <div className="flex justify-end space-x-4 pt-6 border-t">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={isSubmitting || isLoading}
+          <select
+            {...register("gender")}
+            className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+              errors.gender ? "border-red-500" : "border-gray-300"
+            }`}
           >
-            Cancel
-          </Button>
-          <Button type="submit" disabled={isSubmitting || isLoading}>
-            {isSubmitting || isLoading ? "Creating..." : "Create Patient"}
-          </Button>
+            {PATIENT_GENDERS.map((gender) => (
+              <option key={gender} value={gender}>
+                {gender}
+              </option>
+            ))}
+          </select>
+          {errors.gender && (
+            <p className="mt-1 text-sm text-red-600">{errors.gender.message}</p>
+          )}
         </div>
-      </form>
-    </div>
+      </div>
+
+      {/* Email Field */}
+      <div>
+        <Input
+          label="Email Address"
+          type="email"
+          {...register("email")}
+          placeholder="Enter email address"
+          className={errors.email ? "border-red-500" : ""}
+        />
+        {errors.email && (
+          <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+        )}
+      </div>
+
+      {/* Phone Field */}
+      <div>
+        <Input
+          label="Phone Number"
+          {...register("phone")}
+          placeholder="Enter phone number"
+          className={errors.phone ? "border-red-500" : ""}
+        />
+        {errors.phone && (
+          <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+        )}
+      </div>
+
+      {/* Remarks Field */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Remarks
+        </label>
+        <textarea
+          {...register("remarks")}
+          rows={3}
+          placeholder="Enter any additional remarks (optional)"
+          className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+        />
+      </div>
+
+      {/* Form Actions */}
+      <div className="flex justify-end space-x-4 pt-6 border-t">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={isSubmitting || isLoading}
+        >
+          Cancel
+        </Button>
+        <Button type="submit" disabled={isSubmitting || isLoading}>
+          {isSubmitting || isLoading ? "Creating..." : "Create Patient"}
+        </Button>
+      </div>
+    </form>
   );
 };
 
