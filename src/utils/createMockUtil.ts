@@ -1,5 +1,5 @@
 import type { Character } from "../types/character";
-import type { Patient } from "../types/patient";
+import type { Patient, PatientGender } from "../types/patient";
 
 /**
  * Transforms an array of Character objects into an array of Patient objects.
@@ -14,7 +14,10 @@ export const transformCharactersToPatients = (
   return characters.map((char) => {
     const id = parseInt(char.id, 10);
     const name = char.name;
-    const gender = char.gender;
+    const gender: PatientGender =
+      char.gender === "Male" || char.gender === "Female"
+        ? char.gender
+        : "Other";
 
     const age = Math.floor(Math.random() * 60) + 18;
     const email = `${name.toLowerCase().replace(/\s/g, ".")}.${id}@example.com`;
