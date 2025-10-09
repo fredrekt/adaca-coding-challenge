@@ -4,16 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Button from "../Button";
 import Input from "../Input";
-
-// Form data type
-type PatientFormData = {
-  name: string;
-  age: string;
-  gender: "Male" | "Female" | "Other";
-  email: string;
-  phone: string;
-  remarks?: string;
-};
+import type { CreatePatientData } from "../../types/form";
+import type { PatientGender } from "../../types/patient";
+import { PATIENT_GENDERS } from "../../constants/patient";
 
 // Validation schema
 const patientSchema = z.object({
@@ -25,7 +18,7 @@ const patientSchema = z.object({
     .refine((val) => Number(val) >= 1, "Age must be at least 1")
     .refine((val) => Number(val) <= 120, "Age must be less than 120"),
   gender: z
-    .enum(["Male", "Female", "Other"])
+    .enum(PATIENT_GENDERS as [PatientGender, ...PatientGender[]])
     .refine((val) => val !== undefined, {
       message: "Please select a gender",
     }),
@@ -35,7 +28,7 @@ const patientSchema = z.object({
 });
 
 interface NewPatientProps {
-  onSubmit?: (data: PatientFormData) => void;
+  onSubmit?: (data: CreatePatientData) => void;
   onCancel?: () => void;
   isLoading?: boolean;
 }
@@ -50,7 +43,7 @@ const NewPatient: React.FC<NewPatientProps> = ({
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
-  } = useForm<PatientFormData>({
+  } = useForm<CreatePatientData>({
     resolver: zodResolver(patientSchema),
     defaultValues: {
       name: "",
@@ -62,7 +55,7 @@ const NewPatient: React.FC<NewPatientProps> = ({
     },
   });
 
-  const handleFormSubmit = async (data: PatientFormData) => {
+  const handleFormSubmit = async (data: CreatePatientData) => {
     try {
       await onSubmit?.(data);
       reset();
@@ -131,9 +124,11 @@ const NewPatient: React.FC<NewPatientProps> = ({
                 errors.gender ? "border-red-500" : "border-gray-300"
               }`}
             >
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
+              {PATIENT_GENDERS.map((gender) => (
+                <option key={gender} value={gender}>
+                  {gender}
+                </option>
+              ))}
             </select>
             {errors.gender && (
               <p className="mt-1 text-sm text-red-600">
