@@ -16,9 +16,9 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import Pagination from "../components/Pagination";
 import { DEFAULT_PAGE_SIZE } from "../constants/pagination";
-import Modal from "../components/Modal";
-import NewPatient from "../components/forms/NewPatient";
+import PatientModal from "../components/modals/PatientModal";
 import Filter from "../components/Filter";
+import type { CreatePatientData } from "../types/form";
 
 const columns = [
   { header: "ID", accessor: "id" as keyof Patient },
@@ -160,17 +160,16 @@ const Dashboard = memo(() => {
     return "Something went wrong while fetching data.";
   }, [error]);
 
-  const handleAddPatient = async (patientData: {
-    name: string;
-    age: string;
-    gender: "Male" | "Female" | "Other";
-    email: string;
-    phone: string;
-    remarks?: string;
-  }) => {
+  const handleAddPatient = async (patientData: CreatePatientData) => {
     setIsSubmittingPatient(true);
     try {
-      console.log("New patient data:", patientData);
+      // Convert age from string to number for storage
+      const patientToCreate = {
+        ...patientData,
+        age: Number(patientData.age),
+      };
+
+      console.log("New patient data:", patientToCreate);
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setIsAddPatientModalOpen(false);
@@ -262,17 +261,12 @@ const Dashboard = memo(() => {
         />
       )}
 
-      <Modal
+      <PatientModal
         isOpen={isAddPatientModalOpen}
         onClose={handleCancelAddPatient}
-        size="md"
-      >
-        <NewPatient
-          onSubmit={handleAddPatient}
-          onCancel={handleCancelAddPatient}
-          isLoading={isSubmittingPatient}
-        />
-      </Modal>
+        onSubmit={handleAddPatient}
+        isLoading={isSubmittingPatient}
+      />
     </>
   );
 });
